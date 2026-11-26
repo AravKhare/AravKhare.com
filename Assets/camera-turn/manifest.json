@@ -1,0 +1,51 @@
+{
+  "width": 1024,
+  "height": 1024,
+  "rearBottom": 752.47,
+  "screenAspect": 1.5319148936170213,
+  "screen": [
+    [
+      186.479,
+      426.628
+    ],
+    [
+      604.707,
+      426.628
+    ],
+    [
+      604.878,
+      699.963
+    ],
+    [
+      185.881,
+      699.963
+    ]
+  ],
+  "control": [
+    792.03,
+    547.402
+  ],
+  "playbackControls": {
+    "previous": [
+      754.17,
+      547.426
+    ],
+    "next": [
+      830.842,
+      547.426
+    ]
+  },
+  "frameCount": 48,
+  "lens": "00.webp",
+  "rear": "47.webp",
+  "preview": { "file": "preview.webp", "columns": 8 },
+  "atlases": [
+    "atlas-0.webp",
+    "atlas-1.webp",
+    "atlas-2.webp",
+    "atlas-3.webp"
+  ],
+  "columns": 3,
+  "rows": 4,
+  "revision": 3
+}

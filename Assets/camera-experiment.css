@@ -1,0 +1,189 @@
+:root {
+  --paper: #e6e4de;
+  --ink: #191b1d;
+  --dark: #1b1e21;
+  --light: #f3f3f1;
+  --signal: #ffdf22;
+  --margin: clamp(1rem, 5vw, 5.5rem);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--dark); }
+button, summary { cursor: pointer; }
+button { font: inherit; }
+a { color: inherit; text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: .13em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.camera-shell { width: min(100% - 2 * var(--margin), 94rem); margin-inline: auto; }
+.skip-link { position: fixed; inset: .5rem auto auto .5rem; z-index: 10; padding: .7rem 1rem; background: var(--paper); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
+
+.camera-scene { position: relative; overflow-anchor: none; }
+.camera-scene[data-motion="scroll"] { min-height: calc(100svh + max(100svh, 33rem)); }
+.camera-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  padding: 6.5rem var(--margin) 3rem;
+  min-height: 100svh;
+  background: var(--paper);
+}
+.camera-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--dark);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+.camera-scene[data-motion="scroll"] .camera-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.camera-scene[data-palette="dark"] .camera-stage { color: var(--light); background: var(--dark); }
+.camera-scene[data-palette="dark"] .camera-shade { background: var(--paper); }
+.camera-scene[data-render="frames"] .camera-stage { min-height: max(36rem, 100svh); }
+.camera-scene[data-motion="scroll"] .camera-stage { min-height: 0; }
+.camera-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: .65rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.camera-header a { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+.camera-header a:hover { text-decoration: underline; }
+
+.camera-copy { position: relative; z-index: 2; width: min(100%, 29rem); }
+.camera-scene[data-render="frames"] .camera-copy {
+  width: min(36%, 29rem);
+  grid-column: 1 / -1;
+  align-self: center;
+  grid-row: 1;
+}
+.camera-copy--front { color: var(--ink); }
+.camera-copy--playback { color: var(--light); }
+.camera-copy :is(h1, h2) {
+  margin: 0 0 clamp(1rem, 2.1vw, 1.75rem);
+  font-size: clamp(3.4rem, 7.1vw, 7rem);
+  font-weight: 680;
+  line-height: .92;
+  letter-spacing: -.067em;
+}
+.camera-copy p { max-width: 28ch; margin: 0 0 1.4rem; font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.5; }
+.camera-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.05rem;
+  min-height: 48px;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--light);
+  font-weight: 630;
+  text-decoration: none;
+}
+.camera-action:hover { background: #35383d; }
+.camera-action:focus-visible { outline-color: var(--ink); }
+.camera-action:active, .camera-next:active { background: var(--signal); color: var(--ink); }
+.photo-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin-bottom: .55rem; }
+#photo-title { font-size: clamp(1.12rem, 1.75vw, 1.4rem); font-weight: 650; }
+#photo-count { color: #cccac5; font-variant-numeric: tabular-nums; }
+.playback-links { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
+.camera-gallery-link, .camera-replay { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: 1rem; }
+.camera-replay { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+.camera-replay:hover { text-decoration-thickness: .13em; }
+.camera-scene[data-motion="rest"] .camera-replay {
+  padding: .55rem .8rem;
+  border-radius: 3px;
+  background: var(--signal);
+  color: var(--ink);
+  font-weight: 630;
+  text-decoration: none;
+}
+.camera-scene[data-motion="rest"] .camera-replay:focus-visible { outline-color: var(--light); }
+
+.camera-visual { position: relative; grid-column: 2; }
+.camera-scene[data-render="frames"] .camera-visual { position: absolute; inset: 0; grid-column: auto; }
+.camera-scene[data-render="frames"] .camera-fallback { display: none; }
+.camera-fallback { margin: 0; }
+.camera-fallback img { display: block; width: 100%; max-height: 63svh; height: auto; object-fit: cover; }
+.camera-fallback figcaption { margin-top: .6rem; }
+#fallback-next { margin-top: .85rem; background: var(--signal); color: var(--ink); }
+#fallback-next:focus-visible { outline-color: var(--light); }
+#camera-render { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.camera-frame { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; will-change: transform; }
+.camera-sprite { position: absolute; inset: 0; overflow: hidden; contain: paint; }
+.camera-atlas, .camera-still { position: absolute; inset: 0 auto auto 0; display: block; opacity: 0; }
+.camera-atlas { transform-origin: 0 0; will-change: transform, opacity; }
+.camera-lcd { position: absolute; inset: 0 auto auto 0; overflow: hidden; transform-origin: 0 0; background: #131517; }
+.camera-lcd img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.camera-next {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4.25vw, 62px);
+  aspect-ratio: 1;
+  line-height: 1;
+  border: 2px solid var(--signal);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--signal);
+}
+.camera-next span { font-size: 1.37rem; }
+.camera-next:hover { background: var(--signal); color: var(--ink); }
+.camera-next:focus-visible { outline-color: var(--light); }
+#camera-playback { position: absolute; bottom: min(100svh, 100%); }
+#camera-playback:focus { outline: none; }
+
+.camera-footer { padding-block: 1rem; color: var(--light); background: #101214; }
+.camera-footer .camera-shell { display: flex; gap: 0 2rem; flex-wrap: wrap; justify-content: space-between; align-items: start; }
+.camera-footer a, .camera-footer summary { display: inline-block; padding-block: .75rem; }
+.camera-footer summary { display: list-item; }
+.camera-footer ul { margin: 0; padding-left: 1rem; }
+.camera-footer li a { padding-block: .28rem; }
+
+@media (max-width: 48rem) {
+  .camera-stage { grid-template-columns: 1fr; align-content: center; gap: 1.5rem; padding: 5rem var(--margin) 2rem; }
+  .camera-scene[data-render="frames"] .camera-stage { align-content: start; padding-top: clamp(4.7rem, 13svh, 7.5rem); }
+  .camera-scene[data-render="frames"] .camera-copy { width: min(100%, 29rem); }
+  .camera-copy :is(h1, h2) { font-size: clamp(3.25rem, 12.5vw, 5.1rem); }
+  .camera-copy--playback :is(h1, h2) br { display: none; }
+  .camera-copy p { margin-bottom: .9rem; }
+  .camera-visual { grid-column: 1; }
+  .camera-scene[data-render="frames"] .camera-visual { inset: 43% 0 5%; }
+  .camera-fallback img { max-height: 45svh; }
+}
+
+@media (max-height: 42rem) and (max-width: 48rem) {
+  .camera-scene[data-render="frames"] .camera-stage { padding-top: 3.8rem; }
+  .camera-copy :is(h1, h2) { font-size: clamp(2.2rem, 9.8vw, 3.1rem); margin-bottom: .7rem; }
+  .camera-copy--front br { display: none; }
+  .camera-copy p { margin-bottom: .55rem; }
+  .camera-scene[data-render="frames"] .camera-visual { inset: 52% 0 0; }
+}
+
+@media (max-height: 35rem) and (width > 48rem) {
+  .camera-stage { padding-block: 4rem 1rem; }
+  .camera-copy :is(h1, h2) { font-size: clamp(2.5rem, 5.6vw, 4rem); margin-bottom: .75rem; }
+  .camera-copy p { margin-bottom: .75rem; font-size: 1rem; }
+}

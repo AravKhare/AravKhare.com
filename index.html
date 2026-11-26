@@ -1,54 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Arav Khare</title>
-
-<link rel="icon" href="logo.webp" type="image/webp">
-<link rel="stylesheet" href="style.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="A personal website by Arav Khare, currently in progress.">
+  <title>Arav Khare</title>
+  <link rel="icon" href="logo.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Assets/home.css">
+  <script type="module" src="Assets/home.js?v=2"></script>
 </head>
-
-<body>
-
-<div class="background">
-
-<div class="blob blob1"></div>
-<div class="blob blob2"></div>
-<div class="blob blob3"></div>
-
-</div>
-
-<main class="card">
-
-
-<h1>Arav Khare</h1>
-
-<h2>Building Something Amazing</h2>
-
-<p>
-
-This website is currently under development.
-
-A modern portfolio showcasing my projects, photography,
-software, AI experiments and much more is on its way.
-
-</p>
-
-<div class="buttons">
-
-    <a href="https://github.com/AravKhare" target="_blank">
-        GitHub
-    </a>
-
-</div>
-
-</main>
-
+<body class="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="./" aria-current="page">Arav Khare</a>
+    <a href="https://github.com/AravKhare">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="shell" id="main">
+    <section aria-labelledby="page-title" class="opening home-hero">
+      <div class="home-hero-copy">
+        <h1 id="page-title">Arav Khare</h1>
+        <div class="intro">
+          <p>This website is a work in progress.</p>
+        </div>
+      </div>
+      <div class="home-lanyard">
+        <div class="home-lanyard-static" aria-hidden="true">
+          <img src="Assets/photos/lanyard.webp" width="639" height="960" alt="">
+        </div>
+        <div id="home-lanyard"></div>
+      </div>
+    </section>
+  </main>
 </body>
-
 </html>
