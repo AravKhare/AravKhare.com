@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
@@ -154,6 +154,15 @@ const Masonry = ({
   const [ghosts, setGhosts] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [closing, setClosing] = useState(false);
+  const previousGrid = useRef(null);
+  const [, refreshBoxFrame] = useReducer(revision => revision + 1, 0);
+  const boxOpen = openId !== null;
+
+  useEffect(() => {
+    if (!boxOpen) return undefined;
+    window.addEventListener('resize', refreshBoxFrame);
+    return () => window.removeEventListener('resize', refreshBoxFrame);
+  }, [boxOpen]);
 
   const settings = {
     gap: Math.max(0, gap),
@@ -241,9 +250,6 @@ const Masonry = ({
     if (ready) return;
     if (items.every(item => !needsMeasure(item) || measured[keyOf(item)])) setReady(true);
   }, [measured, ready, items]);
-
-  const reduced = () =>
-    typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
   const paint = (id, spring) => {
     const node = nodes.current.get(id);
@@ -338,7 +344,7 @@ const Masonry = ({
     if (!batch.length) return;
     batch.sort((a, b) => a.spring.ty - b.spring.ty || a.spring.tx - b.spring.tx);
     const now = performance.now();
-    const still = reduced() || s.animateFrom === 'none';
+    const still = s.animateFrom === 'none';
     const rootWidth = rootRef.current?.clientWidth ?? 0;
     const centerY = visibleCenter();
     batch.forEach(({ id, spring }, rank) => {
@@ -416,7 +422,10 @@ const Masonry = ({
   useIsoLayoutEffect(() => {
     if (!layout) return;
     const root = rootRef.current;
-    const instant = reduced();
+    const oldGrid = previousGrid.current;
+    const gridResized = oldGrid && (width !== oldGrid.width || columns !== oldGrid.columns ||
+      columnWidth !== oldGrid.columnWidth || settings.gap !== oldGrid.gap);
+    previousGrid.current = { width, columns, columnWidth, gap: settings.gap };
     layout.tiles.forEach(tile => {
       const node = nodes.current.get(tile.id);
       let spring = springs.current.get(tile.id);
@@ -443,9 +452,8 @@ const Masonry = ({
           node.style.opacity = '0';
           node.style.transform = `translate3d(${tile.x}px, ${tile.y}px, 0)`;
         }
-      } else if (spring.shown && Math.abs(spring.w - tile.w) > 0.5 && !instant) {
-        spring.s *= spring.w / tile.w;
       }
+      const oldWidth = spring.w;
       spring.tx = tile.x;
       spring.ty = tile.y;
       spring.w = tile.w;
@@ -454,11 +462,14 @@ const Masonry = ({
         spring.x = tile.x;
         spring.y = tile.y;
         if (node) node.style.transform = `translate3d(${tile.x}px, ${tile.y}px, 0)`;
-      } else if (instant && !spring.dragging) {
+      } else if (gridResized && !spring.dragging) {
         spring.x = tile.x;
         spring.y = tile.y;
         spring.s = 1;
+        spring.vx = spring.vy = spring.vs = 0;
         paint(tile.id, spring);
+      } else if (Math.abs(oldWidth - tile.w) > 0.5) {
+        spring.s *= oldWidth / tile.w;
       }
       previousRef.current.set(tile.id, { item: tile.item, w: tile.w, h: tile.h });
     });
@@ -518,7 +529,7 @@ const Masonry = ({
           { transform: from, opacity: 1 },
           { transform: to, opacity: 0 }
         ],
-        { duration: reduced() ? 1 : 320, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+        { duration: 320, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
       );
       animation.finished
         .then(() => setGhosts(current => current.filter(entry => entry.id !== ghost.id)))
@@ -717,18 +728,19 @@ const Masonry = ({
 
   const frameFor = item => {
     const aspect = aspectOf(item, measured);
-    const pad = window.innerWidth < 640 ? 16 : 72;
+    const { innerWidth, innerHeight } = window;
+    const pad = Math.max(12, Math.min(72, innerWidth * .05, innerHeight * .075));
     const room = item.title || item.description || item.url ? 64 : 0;
-    const maxW = Math.max(40, window.innerWidth - pad * 2);
-    const maxH = Math.max(40, window.innerHeight - pad * 2 - room);
+    const maxW = Math.max(40, innerWidth - pad * 2);
+    const maxH = Math.max(40, innerHeight - pad * 2 - room);
     let w = maxW;
     let h = w * aspect;
     if (h > maxH) {
       h = maxH;
       w = h / aspect;
     }
-    const left = (window.innerWidth - w) / 2;
-    const top = (window.innerHeight - room - h) / 2;
+    const left = (innerWidth - w) / 2;
+    const top = (innerHeight - room - h) / 2;
     return { left, top, width: w, height: h, room };
   };
 
@@ -741,7 +753,7 @@ const Masonry = ({
     const backdrop = box?.querySelector('[data-box-backdrop]');
     const rect = mediaRect(openId);
     setClosing(true);
-    if (!image || !rect || reduced()) {
+    if (!image || !rect) {
       setOpenId(null);
       setClosing(false);
       return;
@@ -802,7 +814,7 @@ const Masonry = ({
           { opacity: 0, transform: 'scale(0.97)' },
           { opacity: 1, transform: 'none' }
         ],
-        { duration: reduced() ? 1 : 320, easing: EASE }
+        { duration: 320, easing: EASE }
       );
       openedRef.current = openId;
       return;
@@ -810,7 +822,7 @@ const Masonry = ({
     openedRef.current = openId;
     const rect = mediaRect(openId);
     const target = image.getBoundingClientRect();
-    if (rect && !reduced()) {
+    if (rect) {
       const scale = rect.width / target.width;
       image.animate(
         [

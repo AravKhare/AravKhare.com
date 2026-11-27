@@ -15,7 +15,7 @@ function getGalleryItems() {
       width: Number(image.getAttribute('width')),
       height: Number(image.getAttribute('height')),
       // Prepare the first gallery screen while the visitor is still turning the camera.
-      loading: index < 16 ? 'eager' : 'lazy',
+      loading: index < 8 ? 'eager' : 'lazy',
       alt: image.alt,
       title: frame.querySelector('figcaption').textContent,
       url: link.dataset.source || link.href
@@ -24,8 +24,14 @@ function getGalleryItems() {
 }
 
 function GalleryEntry({ items, gallery }) {
-  const compact = useMediaQuery(compactGallery);
-  const wide = useMediaQuery(wideGallery);
+  const canHover = useMediaQuery(hoverPhotography);
+  const [columns, setColumns] = useState(() => readGalleryColumns(gallery));
+  useEffect(() => {
+    const observer = new ResizeObserver(() => setColumns(readGalleryColumns(gallery)));
+    observer.observe(gallery.parentElement);
+    return () => observer.disconnect();
+  }, [gallery]);
+
   useEffect(() => {
     const scrollToFrame = () => {
       const id = location.hash.slice(1);
@@ -44,8 +50,13 @@ function GalleryEntry({ items, gallery }) {
     return () => observer.disconnect();
   }, [items, gallery]);
 
-  return <Masonry items={items} columns={wide ? 5 : compact ? 2 : 3} gap={8} radius={10} animateFrom="none"
-    revealOnScroll={false} blurToFocus={false} hoverEffect="tilt" captions="hover" lightbox draggable={false} focusOnHover />;
+  return <Masonry items={items} columns={columns} gap={8} radius={10} animateFrom="none"
+    revealOnScroll={false} blurToFocus={false} hoverEffect={canHover ? 'tilt' : 'none'} captions="hover"
+    lightbox draggable={false} focusOnHover={canHover} />;
+}
+
+function readGalleryColumns(gallery) {
+  return Number(getComputedStyle(gallery).getPropertyValue('--photo-gallery-columns')) || 1;
 }
 
 function keepLightboxFocus(event) {
@@ -60,10 +71,7 @@ function keepLightboxFocus(event) {
   controls[event.shiftKey ? controls.length - 1 : 0]?.focus();
 }
 
-const backgroundMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const compactGallery = matchMedia('(max-width: 34rem)');
-const wideGallery = matchMedia('(min-width: 68rem)');
-const desktopPhotography = matchMedia('(width > 48rem)');
+const hoverPhotography = matchMedia('(hover: hover) and (pointer: fine)');
 
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(query.matches);
@@ -76,14 +84,13 @@ function useMediaQuery(query) {
 }
 
 function PhotographyBackground() {
-  const reduced = useMediaQuery(backgroundMotion);
-  const desktop = useMediaQuery(desktopPhotography);
+  const canHover = useMediaQuery(hoverPhotography);
   return (
-    <LetterGlitch key={String(reduced)} characters="⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠭⠽⠵"
+    <LetterGlitch characters="⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠭⠽⠵"
       glitchColors={['#6a6463', '#777474', '#514b4b']} baseColor="#858181"
       fontSize={16} spacing={0.76} density={0.72} baseOpacity={0.15}
-      glitchAmount={reduced ? 0 : 0.24} speed={reduced ? 0 : 0.55} flow={reduced ? 0 : 0.15}
-      intro={false} interactive={!reduced} cursorEffect={desktop ? 'glint' : 'glitch'} cursorRadius={desktop ? 132 : 110}
+      glitchAmount={0.24} speed={0.55} flow={0.15}
+      intro={false} cursorEffect={canHover ? 'glint' : 'glitch'} cursorRadius={canHover ? 132 : 110}
       clickEffect="none" centerFade={0.16}
       dpr={0.8} maxFps={24} pauseOnScroll />
   );

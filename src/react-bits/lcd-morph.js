@@ -27,7 +27,6 @@ uniform float uScale;
 uniform float uAberration;
 uniform float uDrift;
 uniform float uTime;
-uniform float uReduce;
 uniform vec2 uPointer;
 uniform vec3 uOverlay;
 
@@ -100,49 +99,47 @@ void main() {
 
   vec2 uvC = uv;
   vec2 uvN = uv;
-  float m = smoothstep(0.0, 1.0, p);
+  float m;
 
-  if (uReduce < 0.5) {
-    if (uMode == 3) {
-      vec2 c = uv - 0.5;
-      float r = length(c);
-      float ang = env * uIntensity * 3.5 * (1.0 - r);
-      uvC = rot(ang) * c + 0.5;
-      uvN = rot(-ang) * c + 0.5;
-      m = smoothstep(0.0, 1.0, p);
-    } else if (uMode == 1) {
-      float d = distance(uv, uPointer);
-      float ring = p * 1.6;
-      float wave = sin((d - ring) * 30.0) * env;
-      vec2 dir = normalize(uv - uPointer + 1e-4);
-      vec2 disp = dir * wave * uIntensity * 0.25;
-      uvC = uv + disp;
-      uvN = uv + disp * 0.6;
-      m = 1.0 - smoothstep(ring - 0.03, ring + 0.03, d);
-    } else if (uMode == 2) {
-      float slices = 14.0;
-      float row = floor(uv.y * slices);
-      float rnd = hash11(row);
-      vec2 disp = vec2((rnd - 0.5) * env * uIntensity * 0.6, 0.0);
-      uvC = uv + disp;
-      uvN = uv + disp;
-      float localX = uDir > 0.0 ? uv.x : 1.0 - uv.x;
-      float th = p * 1.5 - 0.25 + (rnd - 0.5) * 0.25;
-      m = 1.0 - smoothstep(th - 0.06, th + 0.06, localX);
-    } else {
-      float nn = fbm(uv * uScale + uTime * 0.03);
-      float warp = fbm(uv * uScale * 1.7 - uTime * 0.02);
-      vec2 g = vec2(nn, warp) - 0.5;
-      uvC = uv + g * uIntensity * 0.5 * p;
-      uvN = uv - g * uIntensity * 0.5 * (1.0 - p);
-      m = smoothstep(nn - 0.15, nn + 0.15, p);
-    }
+  if (uMode == 3) {
+    vec2 c = uv - 0.5;
+    float r = length(c);
+    float ang = env * uIntensity * 3.5 * (1.0 - r);
+    uvC = rot(ang) * c + 0.5;
+    uvN = rot(-ang) * c + 0.5;
+    m = smoothstep(0.0, 1.0, p);
+  } else if (uMode == 1) {
+    float d = distance(uv, uPointer);
+    float ring = p * 1.6;
+    float wave = sin((d - ring) * 30.0) * env;
+    vec2 dir = normalize(uv - uPointer + 1e-4);
+    vec2 disp = dir * wave * uIntensity * 0.25;
+    uvC = uv + disp;
+    uvN = uv + disp * 0.6;
+    m = 1.0 - smoothstep(ring - 0.03, ring + 0.03, d);
+  } else if (uMode == 2) {
+    float slices = 14.0;
+    float row = floor(uv.y * slices);
+    float rnd = hash11(row);
+    vec2 disp = vec2((rnd - 0.5) * env * uIntensity * 0.6, 0.0);
+    uvC = uv + disp;
+    uvN = uv + disp;
+    float localX = uDir > 0.0 ? uv.x : 1.0 - uv.x;
+    float th = p * 1.5 - 0.25 + (rnd - 0.5) * 0.25;
+    m = 1.0 - smoothstep(th - 0.06, th + 0.06, localX);
+  } else {
+    float nn = fbm(uv * uScale + uTime * 0.03);
+    float warp = fbm(uv * uScale * 1.7 - uTime * 0.02);
+    vec2 g = vec2(nn, warp) - 0.5;
+    uvC = uv + g * uIntensity * 0.5 * p;
+    uvN = uv - g * uIntensity * 0.5 * (1.0 - p);
+    m = smoothstep(nn - 0.15, nn + 0.15, p);
   }
 
   vec2 sC = containUV(uvC, uResolution, uCurrentSize);
   vec2 sN = containUV(uvN, uResolution, uNextSize);
 
-  float ca = uReduce < 0.5 ? uAberration * env * 0.03 : 0.0;
+  float ca = uAberration * env * 0.03;
 
   vec3 colC = vec3(
     texture2D(tCurrent, sC + vec2(ca, 0.0)).r,
@@ -192,7 +189,6 @@ export function createLCDMorph(screen) {
     uAberration: { value: 0.35 },
     uDrift: { value: 0 },
     uTime: { value: 0 },
-    uReduce: { value: 0 },
     uPointer: { value: [0.5, 0.5] },
     uOverlay: { value: [0, 0, 0] }
   };

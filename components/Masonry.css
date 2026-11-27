@@ -204,8 +204,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 0 72px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-inline: max(clamp(1rem, 7vw, 4.5rem), env(safe-area-inset-left, 0px))
+    max(clamp(1rem, 7vw, 4.5rem), env(safe-area-inset-right, 0px));
   color: #ffffff;
   font-size: 14px;
   line-height: 1.4;
@@ -260,16 +262,16 @@
 }
 
 .masonry-lightbox__close {
-  top: 16px;
-  right: 16px;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
 }
 
 .masonry-lightbox__prev {
   top: calc(50% - 22px);
-  left: 16px;
+  left: max(12px, env(safe-area-inset-left, 0px));
 }
 
 .masonry-lightbox__next {
   top: calc(50% - 22px);
-  right: 16px;
+  right: max(12px, env(safe-area-inset-right, 0px));
 }

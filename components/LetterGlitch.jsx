@@ -295,7 +295,6 @@ const LetterGlitch = ({
       return rgb;
     };
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const view = { width: 1, height: 1, ratio: 1 };
     const grid = { cols: 0, rows: 0, cellW: 0, cellH: 0, originX: 0, originY: 0, atlasColumns: 1 };
     const pointer = { x: 0, y: 0, sx: 0, sy: 0, inside: false, presence: 0, stir: 0, fresh: true };
@@ -320,7 +319,7 @@ const LetterGlitch = ({
     let slot = new Int32Array(0);
     let active = new Int32Array(0);
     let activeCount = 0;
-    let introLeft = settingsRef.current.intro && !reduce;
+    let introLeft = settingsRef.current.intro;
     let clock = 0;
     let time = 0;
     let density = -1;
@@ -630,7 +629,7 @@ const LetterGlitch = ({
 
     const ambient = dt => {
       const s = settingsRef.current;
-      if (reduce || s.speed <= 0 || !count) return;
+      if (s.speed <= 0 || !count) return;
       restCarry += count * REST_RATE * s.speed * dt;
       let changes = Math.min(count, restCarry | 0);
       restCarry -= changes;
@@ -669,7 +668,7 @@ const LetterGlitch = ({
 
     const excite = dt => {
       const s = settingsRef.current;
-      if (pointer.presence < 0.02 || reduce || !count) return;
+      if (pointer.presence < 0.02 || !count) return;
       const radius = s.cursorRadius * view.ratio;
       if (radius < 1) return;
       const c0 = Math.max(0, Math.floor((pointer.sx - radius - grid.originX) / grid.cellW));
@@ -788,7 +787,7 @@ const LetterGlitch = ({
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.125) : 1 / 60;
       last = now;
       clock += dt;
-      if (!reduce) time += dt * s.speed;
+      time += dt * s.speed;
       syncType();
       syncPalette();
       if (s.density !== density) {
@@ -796,7 +795,7 @@ const LetterGlitch = ({
         for (let i = 0; i < count; i++) if (born[i] < 0) data[i * 4 + 1] = restValue(i);
         dirty = true;
       }
-      const goal = s.interactive && pointer.inside && !reduce ? 1 : 0;
+      const goal = s.interactive && pointer.inside ? 1 : 0;
       pointer.presence += (goal - pointer.presence) * (1 - Math.exp(-dt / 0.25));
       if (Math.abs(goal - pointer.presence) < 0.002) pointer.presence = goal;
       const px = pointer.sx;
@@ -853,7 +852,7 @@ const LetterGlitch = ({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       const busy =
-        (!reduce && s.speed > 0) ||
+        s.speed > 0 ||
         activeCount > 0 ||
         walkers.length > 0 ||
         introLeft ||
@@ -909,7 +908,7 @@ const LetterGlitch = ({
 
     const onPointerDown = event => {
       const s = settingsRef.current;
-      if (s.clickEffect === 'none' || reduce || !count) return;
+      if (s.clickEffect === 'none' || !count) return;
       locate(event);
       if (!pointer.inside) return;
       spawnBurst(pointer.x, pointer.y);
@@ -932,7 +931,7 @@ const LetterGlitch = ({
     };
 
     const onScroll = () => {
-      if (!settingsRef.current.pauseOnScroll || reduce) return;
+      if (!settingsRef.current.pauseOnScroll) return;
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         scrollTimer = 0;

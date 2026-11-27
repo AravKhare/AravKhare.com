@@ -20557,28 +20557,28 @@ var Sl = class {
 		let F = mu(), oe = [], se = new U(), ce = new U(), le = new yi(oe, !1, "centripetal"), ue = {
 			width: 1,
 			height: 1
-		}, de = ru("portrait", .3), fe = {}, pe = Fl, me = 2, I = 0, L = performance.now(), he = 0, ge = !0, R = !0, _e = !1, z = !1, B = null, ve = 0, ye = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, be = () => {
+		}, de = ru("portrait", .3), fe = {}, pe = Fl, me = 2, I = 0, L = performance.now(), he = 0, ge = !0, R = !0, _e = !1, z = !1, B = null, ve = 0, ye = () => {
 			let e = E.current, t = Zl(e.cardColor, [
 				1,
 				1,
 				1
 			]), n = zl, r = Math.round(zl * de.height / de.width);
-			(p.width !== n || p.height !== r) && (p.width = n, p.height = r, m.width = n, m.height = r, g.dispose(), _.dispose()), fu(p, u.front, t, e.imageFit), fu(m, u.back || u.front, t, e.imageFit), g.needsUpdate = !0, _.needsUpdate = !0, Me();
-		}, xe = () => {
+			(p.width !== n || p.height !== r) && (p.width = n, p.height = r, m.width = n, m.height = r, g.dispose(), _.dispose()), fu(p, u.front, t, e.imageFit), fu(m, u.back || u.front, t, e.imageFit), g.needsUpdate = !0, _.needsUpdate = !0, je();
+		}, be = () => {
 			let e = E.current;
 			me = pu(h, u.strap, Zl(e.strapColor, [
 				.07,
 				.07,
 				.07
-			])), b.repeat.set(2, 2 * me), v.dispose(), v.needsUpdate = !0, Me();
-		}, Se = () => {
+			])), b.repeat.set(2, 2 * me), v.dispose(), v.needsUpdate = !0, je();
+		}, xe = () => {
 			let e = E.current, t = ue.width / ue.height, n = de.height / Yl(e.size, .15, .9), r = de.width / .72;
 			n * t < r && (n = r / t);
 			let i = n * t;
 			o.aspect = t, o.position.set(0, 0, n / 2 / Math.tan(Pl * Math.PI / 360)), o.lookAt(0, 0, 0), o.updateProjectionMatrix(), o.updateMatrixWorld(), x.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(o.matrixWorldInverse), x.foilFill.value.set(3, -1, 4).normalize().transformDirection(o.matrixWorldInverse), x.foilTop.value.set(.5, 4.5, 8).normalize().transformDirection(o.matrixWorldInverse);
 			let a = ((El[e.anchor] ?? .5) - .5) * i, s = n / 2 + .2, c = n / 2 - n * Xl(.12, .42, Yl(e.strapLength, 0, 1)) + (de.hangY - de.height / 2);
 			F.anchor.set(a, s, 0), Su(F, de, s - c), F.nodes[0].copy(F.anchor), F.previous[0].copy(F.anchor);
-		}, Ce = () => {
+		}, Se = () => {
 			let e = E.current, t = `${e.orientation}|${e.cornerRadius}`;
 			if (t !== fe.layoutKey) {
 				de = ru(e.orientation, e.cornerRadius);
@@ -20586,7 +20586,7 @@ var Sl = class {
 				te.geometry.dispose(), j.geometry.dispose(), M.geometry.dispose(), te.geometry = t.body, j.geometry = t.face, M.geometry = t.face.clone(), j.position.z = .0166, M.rotation.y = Math.PI, M.position.z = -.0166, N.position.set(0, de.ringY, 0), fe.framingKey = "";
 			}
 			let r = `${t}|${e.size}|${e.anchor}|${e.strapLength}|${ue.width}|${ue.height}`;
-			r !== fe.framingKey && (Se(), _e ? t !== fe.layoutKey && xu(F, de, !1) : (xu(F, de, e.intro && !ye), _e = !0));
+			r !== fe.framingKey && (xe(), _e ? t !== fe.layoutKey && xu(F, de, !1) : (xu(F, de, e.intro), _e = !0));
 			let i = `${e.frontImage}|${e.backImage}|${e.strapImage}`;
 			if (i !== fe.imageKey) {
 				let t = ++ve;
@@ -20595,11 +20595,11 @@ var Sl = class {
 					nu(l, e.backImage),
 					nu(l, e.strapImage)
 				]).then(([e, n, r]) => {
-					R && t === ve && (u.front = e, u.back = n, u.strap = r, be(), xe());
+					R && t === ve && (u.front = e, u.back = n, u.strap = r, ye(), be());
 				});
 			}
 			let a = `${t}|${e.cardColor}|${e.imageFit}`;
-			a !== fe.faceKey && be(), e.strapColor !== fe.strapColor && xe();
+			a !== fe.faceKey && ye(), e.strapColor !== fe.strapColor && be();
 			let o = Bl[e.finish] || Bl.glossy, s = Zl(e.cardColor, [
 				1,
 				1,
@@ -20616,8 +20616,8 @@ var Sl = class {
 				faceKey: a,
 				strapColor: e.strapColor,
 				strapScale: pe
-			}, Me();
-		}, we = Array.from({ length: Nl }, () => new U()), Te = Array.from({ length: Nl }, () => new U()), Ee = Hl.map((e) => [Math.cos(e), Math.sin(e)]), De = {
+			}, je();
+		}, Ce = Array.from({ length: Nl }, () => new U()), we = Array.from({ length: Nl }, () => new U()), Te = Hl.map((e) => [Math.cos(e), Math.sin(e)]), Ee = {
 			tangent: new U(),
 			toCamera: new U(),
 			basis: new an(),
@@ -20625,31 +20625,31 @@ var Sl = class {
 			across: new U(),
 			facing: new U(),
 			end: new U()
-		}, Oe = () => {
+		}, De = () => {
 			let e = F.nodes[kl], t = .236, n = 3;
 			for (; n > 0 && F.nodes[n].distanceTo(e) < t * 1.1;) n--;
-			let r = De.up.subVectors(F.nodes[n], e);
+			let r = Ee.up.subVectors(F.nodes[n], e);
 			r.lengthSq() < 1e-8 && r.set(0, 1, 0).applyQuaternion(F.body.quaternion), r.normalize(), se.copy(e).addScaledVector(r, t), ce.copy(e).addScaledVector(r, .0885), oe.length = 0;
 			for (let e = 0; e <= n; e++) oe.push(F.nodes[e]);
 			oe.push(se, ce), le.updateArcLengths();
-			for (let e = 0; e < Nl; e++) le.getPointAt(e / 71, we[e]);
-			let i = le.getLength(), a = 1 - se.distanceTo(ce) / Math.max(i, .001), s = P.getAttribute("position"), c = P.getAttribute("normal"), l = P.getAttribute("uv"), u = Vl.length, d = F.rest * kl, f = d / (pe * me), p = pe / Math.max(1, i / Math.max(d, .001)) ** .35, { tangent: m, toCamera: h, across: g, facing: _ } = De;
+			for (let e = 0; e < Nl; e++) le.getPointAt(e / 71, Ce[e]);
+			let i = le.getLength(), a = 1 - se.distanceTo(ce) / Math.max(i, .001), s = P.getAttribute("position"), c = P.getAttribute("normal"), l = P.getAttribute("uv"), u = Vl.length, d = F.rest * kl, f = d / (pe * me), p = pe / Math.max(1, i / Math.max(d, .001)) ** .35, { tangent: m, toCamera: h, across: g, facing: _ } = Ee;
 			for (let e = 0; e < Nl; e++) {
-				m.subVectors(we[Math.min(71, e + 1)], we[Math.max(0, e - 1)]), m.lengthSq() < 1e-12 && m.set(0, -1, 0), m.normalize(), h.subVectors(o.position, we[e]).normalize();
-				let t = Te[e].crossVectors(h, m);
-				t.lengthSq() < 1e-10 && t.copy(e > 0 ? Te[e - 1] : Q.a.set(1, 0, 0)), t.normalize(), e > 0 && t.dot(Te[e - 1]) < 0 && t.negate();
+				m.subVectors(Ce[Math.min(71, e + 1)], Ce[Math.max(0, e - 1)]), m.lengthSq() < 1e-12 && m.set(0, -1, 0), m.normalize(), h.subVectors(o.position, Ce[e]).normalize();
+				let t = we[e].crossVectors(h, m);
+				t.lengthSq() < 1e-10 && t.copy(e > 0 ? we[e - 1] : Q.a.set(1, 0, 0)), t.normalize(), e > 0 && t.dot(we[e - 1]) < 0 && t.negate();
 				let n = -F.twist * Math.min(1, e / 71 / a) ** 1.3;
 				_.crossVectors(m, t), g.copy(t).multiplyScalar(Math.cos(n)).addScaledVector(_, Math.sin(n)), _.crossVectors(m, g);
-				let r = we[e], i = (1 - e / 71) * f;
+				let r = Ce[e], i = (1 - e / 71) * f;
 				for (let t = 0; t < u; t++) {
-					let n = e * u + t, a = (Vl[t] - .5) * p, [o, d] = Ee[t];
+					let n = e * u + t, a = (Vl[t] - .5) * p, [o, d] = Te[t];
 					s.setXYZ(n, r.x + g.x * a, r.y + g.y * a, r.z + g.z * a), c.setXYZ(n, _.x * o + g.x * d, _.y * o + g.y * d, _.z * o + g.z * d), l.setXY(n, Vl[t], i);
 				}
 			}
-			De.end.copy(g), s.needsUpdate = !0, c.needsUpdate = !0, l.needsUpdate = !0, g.copy(De.end).addScaledVector(r, -De.end.dot(r)).normalize(), _.crossVectors(g, r).normalize(), De.basis.makeBasis(g, r, _), re.quaternion.setFromRotationMatrix(De.basis), re.position.copy(e);
+			Ee.end.copy(g), s.needsUpdate = !0, c.needsUpdate = !0, l.needsUpdate = !0, g.copy(Ee.end).addScaledVector(r, -Ee.end.dot(r)).normalize(), _.crossVectors(g, r).normalize(), Ee.basis.makeBasis(g, r, _), re.quaternion.setFromRotationMatrix(Ee.basis), re.position.copy(e);
+		}, Oe = () => {
+			A.position.copy(F.body.position), A.quaternion.copy(F.body.quaternion), De(), t.render(i, o);
 		}, ke = () => {
-			A.position.copy(F.body.position), A.quaternion.copy(F.body.quaternion), Oe(), t.render(i, o);
-		}, Ae = () => {
 			let e = E.current, t = 40 * Yl(e.gravity, 0, 3), n = Math.max(t, 20), r = Yl(e.elasticity, 0, 1), i = Yl(e.damping, 0, 1);
 			return {
 				gravity: t,
@@ -20668,40 +20668,40 @@ var Sl = class {
 				twistDamping: 3,
 				grip: 40,
 				gripDamping: 6,
-				breeze: ye ? 0 : Yl(e.breeze, 0, 1)
+				breeze: Yl(e.breeze, 0, 1)
 			};
-		}, je = (e) => {
+		}, Ae = (e) => {
 			if (I = 0, !R) return;
 			let t = Math.min(1 / 30, Math.max(1 / 240, (e - L) / 1e3));
 			L = e, he += t;
-			let n = Ae();
+			let n = ke();
 			Cu(F, t, n, he);
 			let r = F.body;
-			Number.isFinite(r.position.x + r.position.y + r.position.z + r.quaternion.w) || (F.grab = null, xu(F, de, !1)), ke();
+			Number.isFinite(r.position.x + r.position.y + r.position.z + r.quaternion.w) || (F.grab = null, xu(F, de, !1)), Oe();
 			let i = F.calm > 1.2 && !F.grab && n.breeze === 0;
-			ge && !i && (I = requestAnimationFrame(je));
-		}, Me = () => {
-			!I && ge && R && (F.calm = 0, L = performance.now(), I = requestAnimationFrame(je));
-		}, Ne = new _o(), Pe = new H(), Fe = (e) => {
+			ge && !i && (I = requestAnimationFrame(Ae));
+		}, je = () => {
+			!I && ge && R && (F.calm = 0, L = performance.now(), I = requestAnimationFrame(Ae));
+		}, Me = new _o(), Ne = new H(), Pe = (e) => {
 			let t = n.getBoundingClientRect();
-			Pe.set((e.clientX - t.left) / t.width * 2 - 1, -((e.clientY - t.top) / t.height) * 2 + 1), Ne.setFromCamera(Pe, o);
-		}, Ie = () => (A.updateMatrixWorld(), Ne.intersectObjects([
+			Ne.set((e.clientX - t.left) / t.width * 2 - 1, -((e.clientY - t.top) / t.height) * 2 + 1), Me.setFromCamera(Ne, o);
+		}, Fe = () => (A.updateMatrixWorld(), Me.intersectObjects([
 			te,
 			j,
 			M
-		], !1)[0] || null), Le = (e) => {
+		], !1)[0] || null), Ie = (e) => {
 			n.style.cursor !== e && (n.style.cursor = e);
-		}, Re = (e) => {
+		}, Le = (e) => {
 			let t = F.body, n = Q.a.set(0, 1, 0).applyQuaternion(t.quaternion), r = F.turn > 0 ? -1 : 1;
 			if (F.turn === 0) {
 				let i = Q.c.subVectors(e, o.position).normalize();
 				r = Q.b.subVectors(e, t.position).cross(i).dot(n) < 0 ? -1 : 1;
 			}
 			F.turn = F.turn === 0 ? Math.PI * r : 0, t.angular.addScaledVector(n, Ul * r);
-		}, ze = (e) => {
+		}, Re = (e) => {
 			if (!E.current.interactive || e.button > 0) return;
-			Fe(e);
-			let t = Ie();
+			Pe(e);
+			let t = Fe();
 			t && (F.grab = {
 				local: t.point.clone().sub(F.body.position).applyQuaternion(F.body.quaternion.clone().invert()),
 				rotation: F.body.quaternion.clone(),
@@ -20713,28 +20713,28 @@ var Sl = class {
 				y: e.clientY,
 				time: performance.now(),
 				point: t.point.clone()
-			}, n.setPointerCapture?.(e.pointerId), Le("grabbing"), e.preventDefault(), Me());
+			}, n.setPointerCapture?.(e.pointerId), Ie("grabbing"), e.preventDefault(), je());
+		}, ze = (e) => {
+			E.current.interactive && (Pe(e), F.grab ? (B && Math.hypot(e.clientX - B.x, e.clientY - B.y) > 6 && (B = null), Me.ray.at(F.grab.reach, F.grab.target), je()) : e.pointerType !== "touch" && (z = !!Fe(), Ie(z ? "grab" : "")));
 		}, Be = (e) => {
-			E.current.interactive && (Fe(e), F.grab ? (B && Math.hypot(e.clientX - B.x, e.clientY - B.y) > 6 && (B = null), Ne.ray.at(F.grab.reach, F.grab.target), Me()) : e.pointerType !== "touch" && (z = !!Ie(), Le(z ? "grab" : "")));
+			F.grab && (F.grab = null, B && e.type === "pointerup" && performance.now() - B.time < 450 && Le(B.point), B = null, n.releasePointerCapture?.(e.pointerId), Ie(z && e.pointerType !== "touch" ? "grab" : ""), je());
 		}, Ve = (e) => {
-			F.grab && (F.grab = null, B && e.type === "pointerup" && performance.now() - B.time < 450 && Re(B.point), B = null, n.releasePointerCapture?.(e.pointerId), Le(z && e.pointerType !== "touch" ? "grab" : ""), Me());
-		}, Ue = (e) => {
-			E.current.interactive && e.touches.length === 1 && (Fe(e.touches[0]), Ie() && e.preventDefault());
+			E.current.interactive && e.touches.length === 1 && (Pe(e.touches[0]), Fe() && e.preventDefault());
 		};
-		n.addEventListener("pointerdown", ze), n.addEventListener("pointermove", Be), n.addEventListener("pointerup", Ve), n.addEventListener("pointercancel", Ve), n.addEventListener("lostpointercapture", Ve), n.addEventListener("touchstart", Ue, { passive: !1 });
-		let We = () => {
-			ue.width = Math.max(1, e.clientWidth), ue.height = Math.max(1, e.clientHeight), t.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)), t.setSize(ue.width, ue.height, !1), Ce(), ke();
-		}, Ge = new ResizeObserver(We);
-		Ge.observe(e);
-		let Ke = new IntersectionObserver(([e]) => {
-			ge = e.isIntersecting, ge && Me();
+		n.addEventListener("pointerdown", Re), n.addEventListener("pointermove", ze), n.addEventListener("pointerup", Be), n.addEventListener("pointercancel", Be), n.addEventListener("lostpointercapture", Be), n.addEventListener("touchstart", Ve, { passive: !1 });
+		let Ue = () => {
+			ue.width = Math.max(1, e.clientWidth), ue.height = Math.max(1, e.clientHeight), t.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)), t.setSize(ue.width, ue.height, !1), Se(), Oe();
+		}, We = new ResizeObserver(Ue);
+		We.observe(e);
+		let Ge = new IntersectionObserver(([e]) => {
+			ge = e.isIntersecting, ge && je();
 		});
-		Ke.observe(e);
-		let qe = () => {
-			document.hidden || Me();
+		Ge.observe(e);
+		let Ke = () => {
+			document.hidden || je();
 		};
-		return document.addEventListener("visibilitychange", qe), D.current = Ce, We(), () => {
-			R = !1, cancelAnimationFrame(I), D.current = null, Ge.disconnect(), Ke.disconnect(), document.removeEventListener("visibilitychange", qe), n.removeEventListener("pointerdown", ze), n.removeEventListener("pointermove", Be), n.removeEventListener("pointerup", Ve), n.removeEventListener("pointercancel", Ve), n.removeEventListener("lostpointercapture", Ve), n.removeEventListener("touchstart", Ue), [
+		return document.addEventListener("visibilitychange", Ke), D.current = Se, Ue(), () => {
+			R = !1, cancelAnimationFrame(I), D.current = null, We.disconnect(), Ge.disconnect(), document.removeEventListener("visibilitychange", Ke), n.removeEventListener("pointerdown", Re), n.removeEventListener("pointermove", ze), n.removeEventListener("pointerup", Be), n.removeEventListener("pointercancel", Be), n.removeEventListener("lostpointercapture", Be), n.removeEventListener("touchstart", Ve), [
 				te,
 				j,
 				M,

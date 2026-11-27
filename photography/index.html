@@ -2,25 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Browse the contact sheet on Arav Khare’s personal website.">
   <title>Photography | Arav Khare</title>
   <link rel="canonical" href="https://aravkhare.com/photography/">
   <link rel="icon" href="../logo.webp" type="image/webp">
   <link rel="stylesheet" href="../Assets/camera-experiment.css?v=4">
-  <link rel="stylesheet" href="../style.css?v=16">
-  <link rel="stylesheet" href="../Assets/photography.css?v=1">
+  <link rel="stylesheet" href="../style.css?v=19">
+  <link rel="stylesheet" href="../Assets/photography.css?v=2">
   <link rel="preload" href="../Assets/doto-latin-700-round.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../Assets/camera-turn/photo-front.webp" as="image">
-  <link rel="preload" href="../Assets/camera-turn/preview.webp?v=3" as="image" fetchpriority="high">
-  <script type="module" src="../Assets/photography.js?v=1"></script>
-  <script defer src="../Assets/camera-experiment.js?v=17"></script>
+  <link rel="preload" href="../Assets/camera-turn/photo-front.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="../Assets/camera-turn/preview.webp?v=3" as="image" fetchpriority="low">
+  <script type="module" src="../Assets/photography.js?v=3"></script>
+  <script defer src="../Assets/camera-experiment.js?v=20"></script>
 </head>
 <body class="photography">
   <div id="photo-background" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header photo-page-bar">
     <a class="brand" href="../">Arav Khare</a>
     <span>Nikon z50</span>
   </header>
@@ -66,7 +66,16 @@
           </div>
         </div>
         <div class="camera-visual">
-          <img class="photo-camera-poster" src="../Assets/camera-turn/photo-front.webp" alt="Nikon Z50 viewed from the lens side.">
+          <div class="photo-camera-motion">
+            <img class="photo-camera-poster" src="../Assets/camera-turn/photo-front.webp" fetchpriority="high" alt="Nikon Z50 viewed from the lens side.">
+            <div id="camera-render" aria-hidden="true" hidden>
+              <div class="camera-frame">
+                <div class="camera-sprite"></div>
+                <img class="photo-camera-rear" src="../Assets/camera-turn/photo-rear.webp" alt="" decoding="async">
+                <div class="camera-lcd" hidden></div>
+              </div>
+            </div>
+          </div>
           <figure class="camera-fallback" hidden>
 <!-- photos:fallback -->
             <a href="../Assets/photos/egret-in-the-grass.webp?v=1cbac06116c2"><img src="../Assets/photos/egret-in-the-grass.webp?v=1cbac06116c2" width="560" height="374" loading="lazy" alt="A white egret looks for food in the grass beyond a bed of green leaves."></a>
@@ -75,13 +84,6 @@
             <button class="camera-action" type="button" id="fallback-prev" hidden>Previous photo</button>
             <button class="camera-action" type="button" id="fallback-next" hidden>Next photo</button>
           </figure>
-          <div id="camera-render" aria-hidden="true" hidden>
-            <div class="camera-frame">
-              <div class="camera-sprite"></div>
-              <img class="photo-camera-rear" src="../Assets/camera-turn/photo-rear.webp" alt="" decoding="async">
-              <div class="camera-lcd" hidden></div>
-            </div>
-          </div>
           <div class="camera-dial" role="group" aria-label="Camera slideshow" aria-describedby="camera-guide" hidden>
             <button class="camera-selector" type="button" id="camera-prev" aria-label="Previous photo" hidden>
               <svg viewBox="0 0 36 60" aria-hidden="true" focusable="false"><path d="M28 3 Q33 1 33 7 V53 Q33 59 28 57 L7 36 Q1 30 7 24 Z"/></svg>
@@ -278,10 +280,9 @@
     </section>
 
   </main>
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <a class="footer-name" href="../">Arav Khare</a>
-    </div>
+  <footer class="site-footer photo-page-bar">
+    <a class="brand" href="../">Arav Khare</a>
+    <span>Nikon z50</span>
   </footer>
 </body>
 </html>

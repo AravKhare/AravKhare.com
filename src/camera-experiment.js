@@ -19,6 +19,7 @@ const gallerySection = photography ? document.querySelector('.sheet-section') : 
 const galleryPanel = gallerySection?.querySelector('.photo-gallery-content');
 const poster = stage.querySelector('.photo-camera-poster');
 const photoRear = stage.querySelector('.photo-camera-rear');
+const photoCameraMotion = stage.querySelector('.photo-camera-motion');
 const photoBorder = stage.querySelector('.photo-border');
 const photoBackground = photography ? document.querySelector('#photo-background') : null;
 const shade = stage.querySelector('.camera-shade');
@@ -38,7 +39,6 @@ const fallbackPrev = scene.querySelector('#fallback-prev');
 const photoTitle = scene.querySelector('#photo-title');
 const photoCount = scene.querySelector('#photo-count');
 const photoDescription = scene.querySelector('#photo-description');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 48rem)');
 const lastFrame = turn.frameCount - 1;
 const cellsPerAtlas = turn.columns * turn.rows;
@@ -58,7 +58,6 @@ const smooth = (start, end, value) => {
 };
 
 let running = false;
-let allowMotion = false;
 let tick = 0;
 let lastTime = 0;
 let progress = 0;
@@ -68,7 +67,7 @@ let visibleSprite;
 let previewSprite;
 let motionFramesRequested = false;
 let resizePending = true;
-let sceneTop, travel, viewWidth, viewHeight, scale, frontSize, frontCenter;
+let sceneTop, travel, viewWidth, viewHeight, scale, frontSize, frontCenter, guideBelow;
 let galleryPeek = 0;
 let galleryHold = 0;
 let galleryOffset;
@@ -82,10 +81,6 @@ let photoAnimation;
 let photoLayer;
 let displayedPhoto;
 let morph;
-
-try { allowMotion = sessionStorage.getItem('camera-experiment-motion') === 'on'; } catch {}
-// The photography turn is controlled by scrolling and leads into the gallery in both motion modes.
-const cameraMotionEnabled = () => photography || allowMotion || !reducedMotion.matches;
 
 function loadImage(src) {
   const image = new Image();
@@ -113,7 +108,6 @@ async function loadSprite(file, index, kind = 'atlas') {
 function loadMotionFrames() {
   if (motionFramesRequested) return;
   motionFramesRequested = true;
-  if (photography) void loadSprite(turn.preview.file, 0, 'preview');
   turn.atlases.forEach((file, index) => void loadSprite(file, index));
 }
 
@@ -125,7 +119,7 @@ function showPhoto(image, direction) {
   displayedPhoto = image;
   photoLayer = image.cloneNode(false);
   photoLayer.alt = '';
-  if (!previous || lcd.hidden || reducedMotion.matches || !running) {
+  if (!previous || lcd.hidden || !running) {
     lcd.replaceChildren(photoLayer);
     return;
   }
@@ -213,6 +207,8 @@ function measure() {
   viewWidth = surface.clientWidth;
   viewHeight = surface.clientHeight;
   if (gallerySection) {
+    guideBelow = viewWidth < 920 || viewWidth < viewHeight * 1.16;
+    stage.dataset.guidePlacement = guideBelow ? 'below' : 'side';
     travel = Math.max(1, playbackAnchor.offsetTop);
     galleryHold = Math.max(0, sceneBounds.height - stage.getBoundingClientRect().height - travel);
     galleryPeek = Math.max(0, -parseFloat(getComputedStyle(gallerySection).marginTop));
@@ -261,8 +257,7 @@ function closestFrame(target) {
 }
 
 function updateView() {
-  const reducedFlight = photography && reducedMotion.matches;
-  const flight = reducedFlight ? 0 : smooth(.14, .53, progress) * (1 - smooth(.53, .91, progress));
+  const flight = smooth(.14, .53, progress) * (1 - smooth(.53, .91, progress));
   const mobile = narrow.matches;
   const center = mobile ? .50 : .701 - .023 * smooth(.42, .94, progress);
   let imageScale = scale;
@@ -270,16 +265,27 @@ function updateView() {
   let centerY = .51 - (mobile ? .16 : .101) * flight;
   if (photography) {
     const playbackHeight = viewHeight - galleryPeek;
-    const finalSize = Math.min(viewWidth * (mobile ? 1.24 : .79), viewHeight * 1.40,
-      Math.max(1, playbackHeight - (mobile ? 84 : 42)) * turn.height / photoRearHeight);
-    const finalCenter = playbackHeight * .515 + (turn.height / 2 - 200 - photoRearHeight / 2) * finalSize / turn.height;
+    const guideRoom = guideBelow ? Math.min(72, Math.max(58, playbackHeight * .13)) : 0;
+    const widthRatio = guideBelow ? Math.min(1.24, Math.max(.9, 1.42 - .3 * viewWidth / viewHeight)) : .79;
+    const finalSize = Math.min(viewWidth * widthRatio, viewHeight * 1.4,
+      Math.max(1, playbackHeight - (guideBelow ? guideRoom + 20 : 42)) * turn.height / photoRearHeight);
+    const finalScale = finalSize / turn.height;
+    const rearHeight = photoRearHeight * finalScale;
+    const rearCenter = Math.min(playbackHeight * .515, playbackHeight - guideRoom - rearHeight / 2);
+    const finalCenter = rearCenter + (turn.height / 2 - 200 - photoRearHeight / 2) * finalScale;
     const settled = smooth(.13, .89, progress);
     const zoom = smooth(.33, .98, progress);
     imageScale = (frontSize + (finalSize - frontSize) * zoom) / turn.width;
     centerX = .5 - 4 * imageScale / viewWidth * settled;
     centerY = frontCenter + (finalCenter / viewHeight - frontCenter) * settled - .04 * flight;
 
-    photoBorder.style.opacity = 1 - smooth(0, .8, progress);
+    const borderOpacity = 1 - smooth(0, .8, progress);
+    photoBorder.style.opacity = borderOpacity;
+    photoBorder.toggleAttribute('data-sway-paused', borderOpacity === 0);
+    // Ease the idle motion out as the front poster blends into the scroll-driven turn.
+    const swayStrength = 1 - smooth(.025, .18, progress);
+    photoCameraMotion.style.setProperty('--camera-sway-strength', swayStrength);
+    photoCameraMotion.toggleAttribute('data-sway-paused', swayStrength === 0);
     const frontStill = poster.naturalWidth ? 1 - smooth(.015, .18, progress) : 0;
     const rearStill = photoRear.naturalWidth ? smooth(.90, 1, progress) : 0;
     poster.style.opacity = frontStill;
@@ -325,6 +331,7 @@ function updateView() {
       const bottom = hasRearPhoto ? 200 + photoRearHeight : turn.rearBottom;
       dial.style.setProperty('--dial-size', Math.max(48, 100 * imageScale) + 'px');
       dial.style.setProperty('--camera-guide-offset', (bottom - control[1]) * imageScale + 'px');
+      dial.style.setProperty('--camera-guide-center', (viewWidth / 2 - x - control[0] * imageScale) + 'px');
     }
     positionControl(dial || next, control);
     if (focusPlayback) {
@@ -355,13 +362,26 @@ function render(now) {
   if (!running) return;
   const resized = resizePending;
   if (resized) {
+    const previousTravel = travel;
+    const previousHold = galleryHold;
+    const offset = window.scrollY - sceneTop;
     measure();
     resizePending = false;
+    if (photography && offset > 0 && offset <= previousTravel + previousHold &&
+        (travel !== previousTravel || galleryHold !== previousHold)) {
+      // Keep the current camera pose or playback position when the pinned scene changes size.
+      const turnPosition = clamp(offset / previousTravel);
+      const playbackPosition = previousHold ? clamp((offset - previousTravel) / previousHold) : 0;
+      const top = sceneTop + Math.round(travel * turnPosition + galleryHold * playbackPosition);
+      window.scrollTo({ top, behavior: 'instant' });
+    }
   }
   updateGallery();
 
   const motion = scene.dataset.motion === 'scroll';
   const target = motion ? clamp((window.scrollY - sceneTop) / travel) : 1;
+  // The preview covers a quick first turn while the full-resolution frames load.
+  if (photography && target > 0 && target < 1) loadMotionFrames();
   // Photography uses eased poses on the scroll itself so its final frame and gallery meet at the same position.
   const easeScroll = motion && !photography;
   const interval = lastTime ? now - lastTime : 16.7;
@@ -400,16 +420,13 @@ function onScroll() {
 
 function configureMotion(restart = false) {
   if (!running) return;
-  const motion = cameraMotionEnabled();
-  scene.dataset.motion = motion ? 'scroll' : 'rest';
-  if (replay) replay.textContent = motion ? 'Replay camera turn' : 'Enable scroll animation';
-  if (motion) loadMotionFrames();
+  scene.dataset.motion = 'scroll';
+  if (replay) replay.textContent = 'Replay camera turn';
+  if (!photography) loadMotionFrames();
   if (restart) {
     window.scrollTo({ top: window.scrollY + scene.getBoundingClientRect().top, behavior: 'instant' });
     progress = 0;
     focusPlayback = false;
-  } else if (!motion) {
-    progress = 1;
   } else {
     measure();
     progress = clamp((window.scrollY - sceneTop) / travel);
@@ -435,6 +452,8 @@ function receiveFallback() {
   front.hidden = !photography;
   if (photography) front.style.opacity = 1;
   photoBorder?.style.removeProperty('opacity');
+  photoBorder?.removeAttribute('data-sway-paused');
+  photoCameraMotion?.setAttribute('data-sway-paused', '');
   photoBackground?.style.removeProperty('opacity');
   gallerySection?.style.removeProperty('--gallery-hold-offset');
   galleryPanel?.style.removeProperty('--gallery-preview');
@@ -449,6 +468,19 @@ function receiveFallback() {
   if (focusPlayback) fallbackNext.focus({ preventScroll: true });
 }
 
+if (photography) {
+  let stageVisible = true;
+  const updateSwayVisibility = () => {
+    stage.toggleAttribute('data-sway-paused', document.hidden || !stageVisible);
+  };
+  new IntersectionObserver(([entry]) => {
+    stageVisible = entry.isIntersecting;
+    updateSwayVisibility();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', updateSwayVisibility);
+  updateSwayVisibility();
+}
+
 for (const [button, direction] of [[prev, -1], [next, 1], [fallbackPrev, -1], [fallbackNext, 1]]) {
   if (!button) continue;
   button.addEventListener('click', () => stepPhoto(direction));
@@ -460,10 +492,6 @@ for (const [button, direction] of [[prev, -1], [next, 1], [fallbackPrev, -1], [f
 }
 
 replay?.addEventListener('click', () => {
-  if (reducedMotion.matches) {
-    allowMotion = true;
-    try { sessionStorage.setItem('camera-experiment-motion', 'on'); } catch {}
-  }
   if (location.hash === '#camera-playback') {
     const url = new URL(location.href);
     url.hash = '';
@@ -500,9 +528,8 @@ async function start() {
 
   const first = loadSprite(turn.lens, 0, 'still');
   const last = loadSprite(turn.rear, lastFrame, 'still');
-  if (photography) loadMotionFrames();
-  const initial = cameraMotionEnabled() ? first : last;
-  if (!(await initial)) return receiveFallback();
+  if (photography) void loadSprite(turn.preview.file, 0, 'preview');
+  if (!(await first)) return receiveFallback();
 
   running = true;
   scene.dataset.render = 'frames';
@@ -514,14 +541,6 @@ async function start() {
     resizePending = true;
     requestRender();
   }, { passive: true });
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) {
-      morph?.stop();
-      photoAnimation?.finish();
-    }
-    configureMotion();
-  });
-
   if (location.hash === '#camera-playback' && scene.dataset.motion === 'scroll') {
     focusPlayback = photography;
     playbackAnchor?.scrollIntoView();
