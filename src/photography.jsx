@@ -108,10 +108,17 @@ function setupPhotography() {
       color="#fff" accentColor="#f20b07" letterSpacing={0.034} reveal="letter" dashLength={4} dashGap={2} specks={15}
       labels={false} sweep={false} />
   );
-  createRoot(document.querySelector('#photo-background')).render(<PhotographyBackground />);
-  const gallery = document.querySelector('#photo-gallery');
-  createRoot(gallery).render(<GalleryEntry items={getGalleryItems()} gallery={gallery} />);
-  document.addEventListener('keydown', keepLightboxFocus);
+  const mountGallery = () => {
+    createRoot(document.querySelector('#photo-background')).render(<PhotographyBackground />);
+    const gallery = document.querySelector('#photo-gallery');
+    createRoot(gallery).render(<GalleryEntry items={getGalleryItems()} gallery={gallery} />);
+    document.addEventListener('keydown', keepLightboxFocus);
+  };
+  if (document.documentElement.classList.contains('photo-loading')) {
+    document.addEventListener('photography:intro-end', mountGallery, { once: true });
+  } else {
+    mountGallery();
+  }
 }
 
 setupPhotography();

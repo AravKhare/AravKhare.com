@@ -10943,11 +10943,15 @@ function Ze() {
 		specks: 15,
 		labels: !1,
 		sweep: !1
-	})), (0, u.createRoot)(document.querySelector("#photo-background")).render(/* @__PURE__ */ (0, f.jsx)(Xe, {}));
-	let e = document.querySelector("#photo-gallery");
-	(0, u.createRoot)(e).render(/* @__PURE__ */ (0, f.jsx)(Ge, {
-		items: We(),
-		gallery: e
-	})), document.addEventListener("keydown", qe);
+	}));
+	let e = () => {
+		(0, u.createRoot)(document.querySelector("#photo-background")).render(/* @__PURE__ */ (0, f.jsx)(Xe, {}));
+		let e = document.querySelector("#photo-gallery");
+		(0, u.createRoot)(e).render(/* @__PURE__ */ (0, f.jsx)(Ge, {
+			items: We(),
+			gallery: e
+		})), document.addEventListener("keydown", qe);
+	};
+	document.documentElement.classList.contains("photo-loading") ? document.addEventListener("photography:intro-end", e, { once: !0 }) : e();
 }
 Ze();
