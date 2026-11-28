@@ -140,6 +140,7 @@ const Masonry = ({
   const waiting = useRef(new Set());
   const pending = useRef(new Set());
   const engine = useRef({ raf: 0, last: 0, flush: 0 });
+  const tilt = useRef({ frame: 0, x: 0, y: 0 });
   const dragRef = useRef(null);
   const suppressRef = useRef(false);
   const ghostsRef = useRef(new Map());
@@ -582,6 +583,7 @@ const Masonry = ({
     return () => {
       cancelAnimationFrame(state.raf);
       cancelAnimationFrame(state.flush);
+      cancelAnimationFrame(tilt.current.frame);
     };
   }, []);
 
@@ -598,6 +600,8 @@ const Masonry = ({
 
   const onLeave = event => {
     if (settingsRef.current.focusOnHover) setDimmed(null);
+    cancelAnimationFrame(tilt.current.frame);
+    tilt.current.frame = 0;
     event.currentTarget.style.removeProperty('--masonry-tilt-x');
     event.currentTarget.style.removeProperty('--masonry-tilt-y');
   };
@@ -605,11 +609,19 @@ const Masonry = ({
   const onTilt = event => {
     if (settingsRef.current.hoverEffect !== 'tilt' || dragRef.current?.active) return;
     const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width - 0.5;
-    const py = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.setProperty('--masonry-tilt-x', `${(-py * 10).toFixed(2)}deg`);
-    card.style.setProperty('--masonry-tilt-y', `${(px * 10).toFixed(2)}deg`);
+    const pointer = tilt.current;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    if (pointer.frame) return;
+    pointer.frame = requestAnimationFrame(() => {
+      pointer.frame = 0;
+      const rect = card.parentElement?.getBoundingClientRect();
+      if (!rect?.width || !rect.height || dragRef.current?.active) return;
+      const px = (pointer.x - rect.left) / rect.width - 0.5;
+      const py = (pointer.y - rect.top) / rect.height - 0.5;
+      card.style.setProperty('--masonry-tilt-x', `${(-py * 10).toFixed(2)}deg`);
+      card.style.setProperty('--masonry-tilt-y', `${(px * 10).toFixed(2)}deg`);
+    });
   };
 
   const finishDrag = () => {
@@ -730,7 +742,8 @@ const Masonry = ({
     const aspect = aspectOf(item, measured);
     const { innerWidth, innerHeight } = window;
     const pad = Math.max(12, Math.min(72, innerWidth * .05, innerHeight * .075));
-    const room = item.title || item.description || item.url ? 64 : 0;
+    const caption = item.caption ?? item;
+    const room = caption.title || caption.description || item.url ? 64 : 0;
     const maxW = Math.max(40, innerWidth - pad * 2);
     const maxH = Math.max(40, innerHeight - pad * 2 - room);
     let w = maxW;
@@ -869,6 +882,7 @@ const Masonry = ({
   const captionMode = CAPTION_MODES.includes(captions) ? captions : 'hover';
   const mode = settings.hoverEffect;
   const box = openItem && typeof document !== 'undefined' ? frameFor(openItem) : null;
+  const openCaption = openItem?.caption ?? openItem;
 
   return (
     <div
@@ -882,6 +896,7 @@ const Masonry = ({
         const { item } = tile;
         const id = tile.id;
         const label = item.title || item.alt || undefined;
+        const caption = item.caption ?? item;
         const shared = {
           className: CARD,
           'data-card': '',
@@ -910,10 +925,11 @@ const Masonry = ({
                 onError={() => markLoaded(id)}
               />
             </span>
-            {captionMode !== 'none' && (item.title || item.description) && (
+            {caption.date && <time className="photo-capture-date" dateTime={caption.date.value}>{caption.date.label}</time>}
+            {captionMode !== 'none' && (caption.title || caption.description) && (
               <span className={CAPTION} data-mode={captionMode}>
-                {item.title && <span className={TITLE}>{item.title}</span>}
-                {item.description && <span className={TEXT}>{item.description}</span>}
+                {caption.title && <span className={TITLE}>{caption.title}</span>}
+                {caption.description && <span className={TEXT}>{caption.description}</span>}
               </span>
             )}
           </span>
@@ -991,10 +1007,16 @@ const Masonry = ({
               style={{ width: box.width, height: box.height, left: box.left, top: box.top, borderRadius: 6 }}
               onClick={closeBox}
             />
+            {openCaption.date && (
+              <time className="photo-capture-date" data-box-fade="" dateTime={openCaption.date.value}
+                style={{ '--photo-image-top': `${box.top}px`, '--photo-image-left': `${box.left}px` }}>
+                {openCaption.date.label}
+              </time>
+            )}
             {box.room > 0 && (
               <div className={BOX_CAPTION} data-box-fade="" style={{ top: box.top + box.height + 18 }}>
-                {openItem.title && <span>{openItem.title}</span>}
-                {openItem.description && <span className={BOX_MUTED}>{openItem.description}</span>}
+                {openCaption.title && <span>{openCaption.title}</span>}
+                {openCaption.description && <span className={BOX_MUTED}>{openCaption.description}</span>}
                 {openItem.url && (
                   <a href={openItem.url} target="_blank" rel="noopener noreferrer">
                     Open

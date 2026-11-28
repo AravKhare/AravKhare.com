@@ -8,6 +8,7 @@ function getGalleryItems() {
   return Array.from(document.querySelectorAll('#photo-sheet .frame'), (frame, index) => {
     const link = frame.querySelector('a');
     const image = link.querySelector('img');
+    const date = link.querySelector('time');
     return {
       id: link.id,
       img: image.src,
@@ -17,7 +18,12 @@ function getGalleryItems() {
       // Prepare the first gallery screen while the visitor is still turning the camera.
       loading: index < 8 ? 'eager' : 'lazy',
       alt: image.alt,
-      title: frame.querySelector('figcaption').textContent,
+      title: frame.dataset.title,
+      caption: {
+        title: frame.querySelector('.photo-caption-device')?.textContent,
+        description: frame.querySelector('.photo-caption-settings')?.textContent,
+        date: date && { value: date.dateTime, label: date.textContent }
+      },
       url: link.dataset.source || link.href
     };
   });

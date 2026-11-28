@@ -20,7 +20,6 @@ const galleryPanel = gallerySection?.querySelector('.photo-gallery-content');
 const poster = stage.querySelector('.photo-camera-poster');
 const photoCameraMotion = stage.querySelector('.photo-camera-motion');
 const photoBorder = stage.querySelector('.photo-border');
-const photoBackground = photography ? document.querySelector('#photo-background') : null;
 const shade = stage.querySelector('.camera-shade');
 const surface = scene.querySelector('#camera-render');
 const model = surface.querySelector('.camera-frame');
@@ -42,6 +41,7 @@ const narrow = matchMedia('(max-width: 48rem)');
 const lastFrame = turn.frameCount - 1;
 const cellsPerAtlas = turn.columns * turn.rows;
 const atlases = Array(turn.atlases.length);
+const requestedAtlases = new Set();
 const stills = [];
 const photoLoads = Array(photos.length);
 const { lensBounds, rearBounds } = turn;
@@ -65,7 +65,6 @@ let renderedProgress = -1;
 let renderedFrame = -1;
 let visibleSprite;
 let previewSprite;
-let motionFramesRequested = false;
 let resizePending = true;
 let sceneTop, travel, viewWidth, viewHeight, scale, frontSize, frontCenter, guideBelow;
 let galleryPeek = 0;
@@ -105,10 +104,10 @@ async function loadSprite(file, index, kind = 'atlas') {
   return image;
 }
 
-function loadMotionFrames() {
-  if (motionFramesRequested) return;
-  motionFramesRequested = true;
-  turn.atlases.forEach((file, index) => void loadSprite(file, index));
+function requestAtlas(index) {
+  if (requestedAtlases.has(index)) return;
+  requestedAtlases.add(index);
+  void loadSprite(turn.atlases[index], index);
 }
 
 function showPhoto(image, direction) {
@@ -350,7 +349,6 @@ function updateGallery() {
   if (preview === galleryPreview) return;
   galleryPreview = preview;
   galleryPanel.style.setProperty('--gallery-preview', preview);
-  photoBackground.style.opacity = preview;
 }
 
 function render(now) {
@@ -376,8 +374,6 @@ function render(now) {
 
   const motion = scene.dataset.motion === 'scroll';
   const target = motion ? clamp((window.scrollY - sceneTop) / travel) : 1;
-  // The preview covers a quick first turn while the full-resolution frames load.
-  if (photography && target > 0 && target < 1) loadMotionFrames();
   // Photography uses eased poses on the scroll itself so its final frame and gallery meet at the same position.
   const easeScroll = motion && !photography;
   const interval = lastTime ? now - lastTime : 16.7;
@@ -388,6 +384,13 @@ function render(now) {
   if (Math.abs(progress - target) <= .003) progress = target;
 
   const targetFrame = Math.round(progress * lastFrame);
+  if (photography && targetFrame > 0 && targetFrame < lastFrame) {
+    // The preview covers quick turns. Request the full-size sheet in use and look ahead in the turn's direction.
+    const direction = progress < renderedProgress ? -1 : 1;
+    const nextFrame = Math.max(0, Math.min(lastFrame - 1, targetFrame + direction * 5));
+    requestAtlas(Math.floor(targetFrame / cellsPerAtlas));
+    requestAtlas(Math.floor(nextFrame / cellsPerAtlas));
+  }
   // The first three frames share the same pose. Keep the full-size still through that hold.
   const index = closestFrame(photography && targetFrame < 3 ? 0 : targetFrame);
   const changed = index >= 0 && displayFrame(index);
@@ -420,7 +423,7 @@ function configureMotion(restart = false) {
   if (!running) return;
   scene.dataset.motion = 'scroll';
   if (replay) replay.textContent = 'Replay camera turn';
-  if (!photography) loadMotionFrames();
+  if (!photography) turn.atlases.forEach((_, index) => requestAtlas(index));
   if (restart) {
     window.scrollTo({ top: window.scrollY + scene.getBoundingClientRect().top, behavior: 'instant' });
     progress = 0;
@@ -452,7 +455,6 @@ function receiveFallback() {
   photoBorder?.style.removeProperty('opacity');
   photoBorder?.removeAttribute('data-sway-paused');
   photoCameraMotion?.setAttribute('data-sway-paused', '');
-  photoBackground?.style.removeProperty('opacity');
   gallerySection?.style.removeProperty('--gallery-hold-offset');
   galleryPanel?.style.removeProperty('--gallery-preview');
   playback.hidden = false;
