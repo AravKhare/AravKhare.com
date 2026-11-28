@@ -1,44 +1,58 @@
 {
   "width": 1024,
   "height": 1024,
-  "rearBottom": 752.47,
-  "screenAspect": 1.5319148936170213,
+  "lensBounds": {
+    "left": 106,
+    "top": 192,
+    "width": 800,
+    "height": 630
+  },
+  "rearBounds": {
+    "left": 136,
+    "top": 200,
+    "width": 758,
+    "height": 536
+  },
+  "screenAspect": 1.4894514767932487,
   "screen": [
     [
-      186.479,
-      426.628
+      187.196,
+      432.175
     ],
     [
-      604.707,
-      426.628
+      597.414,
+      432.175
     ],
     [
-      604.878,
-      699.963
+      597.572,
+      707.933
     ],
     [
-      185.881,
-      699.963
+      186.594,
+      707.933
     ]
   ],
   "control": [
-    792.03,
-    547.402
+    790.936,
+    547.348
   ],
   "playbackControls": {
     "previous": [
-      754.17,
-      547.426
+      751.705,
+      547.27
     ],
     "next": [
-      830.842,
-      547.426
+      827.061,
+      547.27
     ]
   },
   "frameCount": 48,
   "lens": "00.webp",
   "rear": "47.webp",
-  "preview": { "file": "preview.webp", "columns": 8 },
+  "preview": {
+    "file": "preview.webp",
+    "columns": 8
+  },
   "atlases": [
     "atlas-0.webp",
     "atlas-1.webp",
@@ -47,5 +61,5 @@
   ],
   "columns": 3,
   "rows": 4,
-  "revision": 3
+  "revision": 4
 }

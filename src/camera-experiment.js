@@ -18,7 +18,6 @@ const playbackAnchor = scene.querySelector('#camera-playback');
 const gallerySection = photography ? document.querySelector('.sheet-section') : null;
 const galleryPanel = gallerySection?.querySelector('.photo-gallery-content');
 const poster = stage.querySelector('.photo-camera-poster');
-const photoRear = stage.querySelector('.photo-camera-rear');
 const photoCameraMotion = stage.querySelector('.photo-camera-motion');
 const photoBorder = stage.querySelector('.photo-border');
 const photoBackground = photography ? document.querySelector('#photo-background') : null;
@@ -45,11 +44,12 @@ const cellsPerAtlas = turn.columns * turn.rows;
 const atlases = Array(turn.atlases.length);
 const stills = [];
 const photoLoads = Array(photos.length);
-// The PDF still uses the same frame space as the turn, with its own LCD and dial positions.
-const photoScreen = [[260, 442], [647, 442], [647, 700], [260, 700]];
-const photoControl = [763, 553];
-const photoRearWidth = 762;
-const photoRearHeight = photoRearWidth * 277 / 393;
+const { lensBounds, rearBounds } = turn;
+const frontOffsetX = (turn.width - lensBounds.width) / 2 - lensBounds.left;
+const frontOffsetY = (turn.height - lensBounds.height) / 2 - lensBounds.top;
+const rearOffsetX = (turn.width - rearBounds.width) / 2 - rearBounds.left;
+const rearOffsetY = (turn.height - rearBounds.height) / 2 - rearBounds.top;
+const rearBottom = rearBounds.top + rearBounds.height;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const smooth = (start, end, value) => {
@@ -183,14 +183,14 @@ async function stepPhoto(direction) {
 
 // Map the rectangular photo to the four corners of the settled 3D monitor.
 function alignLCD() {
-  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = photoRear?.naturalWidth ? photoScreen : turn.screen;
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = turn.screen;
   const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
   const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
   const determinant = dx1 * dy2 - dx2 * dy1;
   const g = (sx * dy2 - dx2 * sy) / determinant;
   const h = (dx1 * sy - sx * dy1) / determinant;
   const width = 640;
-  const height = photoRear?.naturalWidth ? width * (y3 - y0) / (x1 - x0) : width / turn.screenAspect;
+  const height = width / turn.screenAspect;
   lcd.style.width = width + 'px';
   lcd.style.height = height + 'px';
   lcd.style.transform = 'matrix3d(' + [
@@ -214,8 +214,8 @@ function measure() {
     galleryPeek = Math.max(0, -parseFloat(getComputedStyle(gallerySection).marginTop));
     const galleryTop = parseFloat(getComputedStyle(gallerySection.querySelector('h2')).scrollMarginTop);
     galleryTravel = Math.max(1, viewHeight - galleryPeek - galleryTop);
-    frontSize = poster.offsetWidth * turn.width / 761;
-    frontCenter = poster.offsetTop / viewHeight;
+    frontSize = poster.offsetWidth;
+    frontCenter = (poster.offsetTop - frontOffsetY * frontSize / turn.height) / viewHeight;
   }
   const size = narrow.matches
     ? Math.min(viewWidth * 1.02, viewHeight * 1.48, 850)
@@ -268,30 +268,28 @@ function updateView() {
     const guideRoom = guideBelow ? Math.min(72, Math.max(58, playbackHeight * .13)) : 0;
     const widthRatio = guideBelow ? Math.min(1.24, Math.max(.9, 1.42 - .3 * viewWidth / viewHeight)) : .79;
     const finalSize = Math.min(viewWidth * widthRatio, viewHeight * 1.4,
-      Math.max(1, playbackHeight - (guideBelow ? guideRoom + 20 : 42)) * turn.height / photoRearHeight);
+      Math.max(1, playbackHeight - (guideBelow ? guideRoom + 20 : 42)) * turn.height / rearBounds.height);
     const finalScale = finalSize / turn.height;
-    const rearHeight = photoRearHeight * finalScale;
+    const rearHeight = rearBounds.height * finalScale;
     const rearCenter = Math.min(playbackHeight * .515, playbackHeight - guideRoom - rearHeight / 2);
-    const finalCenter = rearCenter + (turn.height / 2 - 200 - photoRearHeight / 2) * finalScale;
     const settled = smooth(.13, .89, progress);
     const zoom = smooth(.33, .98, progress);
     imageScale = (frontSize + (finalSize - frontSize) * zoom) / turn.width;
-    centerX = .5 - 4 * imageScale / viewWidth * settled;
-    centerY = frontCenter + (finalCenter / viewHeight - frontCenter) * settled - .04 * flight;
+    centerX = .5 + (frontOffsetX + (rearOffsetX - frontOffsetX) * settled) * imageScale / viewWidth;
+    const firstCenter = frontCenter + frontOffsetY * imageScale / viewHeight;
+    const finalCenter = (rearCenter + rearOffsetY * imageScale) / viewHeight;
+    centerY = firstCenter + (finalCenter - firstCenter) * settled - .04 * flight;
 
     const borderOpacity = 1 - smooth(0, .8, progress);
     photoBorder.style.opacity = borderOpacity;
     photoBorder.toggleAttribute('data-sway-paused', borderOpacity === 0);
-    // Ease the idle motion out as the front poster blends into the scroll-driven turn.
+    // Ease the idle sway out as the scroll-driven turn takes over from the first still.
     const swayStrength = 1 - smooth(.025, .18, progress);
     photoCameraMotion.style.setProperty('--camera-sway-strength', swayStrength);
     photoCameraMotion.toggleAttribute('data-sway-paused', swayStrength === 0);
-    const frontStill = poster.naturalWidth ? 1 - smooth(.015, .18, progress) : 0;
-    const rearStill = photoRear.naturalWidth ? smooth(.90, 1, progress) : 0;
+    const frontStill = progress === 0 && poster.naturalWidth ? 1 : 0;
     poster.style.opacity = frontStill;
-    photoRear.style.opacity = rearStill;
-    sprite.style.opacity = 1 - Math.max(frontStill, rearStill);
-    sprite.style.rotate = `${-14 * (1 - smooth(.03, .32, progress))}deg`;
+    sprite.style.opacity = 1 - frontStill;
   }
   const x = centerX * viewWidth - turn.width * imageScale / 2;
   const y = centerY * viewHeight - turn.height * imageScale / 2;
@@ -325,12 +323,10 @@ function updateView() {
       button.style.transform = 'translate3d(' + (x + controlX * imageScale) + 'px,' +
         (y + controlY * imageScale) + 'px,0) translate(-50%,-50%)';
     };
-    const hasRearPhoto = photoRear?.naturalWidth > 0;
-    const control = hasRearPhoto ? photoControl : turn.control;
+    const control = turn.control;
     if (dial) {
-      const bottom = hasRearPhoto ? 200 + photoRearHeight : turn.rearBottom;
       dial.style.setProperty('--dial-size', Math.max(48, 100 * imageScale) + 'px');
-      dial.style.setProperty('--camera-guide-offset', (bottom - control[1]) * imageScale + 'px');
+      dial.style.setProperty('--camera-guide-offset', (rearBottom - control[1]) * imageScale + 'px');
       dial.style.setProperty('--camera-guide-center', (viewWidth / 2 - x - control[0] * imageScale) + 'px');
     }
     positionControl(dial || next, control);
@@ -391,7 +387,9 @@ function render(now) {
     : progress + difference * (1 - Math.exp(-interval / 40));
   if (Math.abs(progress - target) <= .003) progress = target;
 
-  const index = closestFrame(Math.round(progress * lastFrame));
+  const targetFrame = Math.round(progress * lastFrame);
+  // The first three frames share the same pose. Keep the full-size still through that hold.
+  const index = closestFrame(photography && targetFrame < 3 ? 0 : targetFrame);
   const changed = index >= 0 && displayFrame(index);
   if (resized || changed || progress !== renderedProgress || focusPlayback) {
     updateView();
@@ -518,13 +516,15 @@ async function start() {
   model.style.width = turn.width + 'px';
   model.style.height = turn.height + 'px';
   alignLCD();
-  for (const still of [poster, photoRear]) {
-    still?.addEventListener('load', () => {
-      alignLCD();
-      renderedProgress = -1;
-      requestRender();
-    });
+  if (poster) {
+    poster.style.setProperty('--photo-poster-scale', turn.width / lensBounds.width);
+    poster.style.setProperty('--photo-poster-offset-x', frontOffsetX / lensBounds.width);
+    poster.style.setProperty('--photo-poster-offset-y', frontOffsetY / lensBounds.width);
   }
+  poster?.addEventListener('load', () => {
+    renderedProgress = -1;
+    requestRender();
+  });
 
   const first = loadSprite(turn.lens, 0, 'still');
   const last = loadSprite(turn.rear, lastFrame, 'still');

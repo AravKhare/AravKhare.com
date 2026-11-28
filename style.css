@@ -255,14 +255,13 @@ figcaption { padding-top: .55rem; }
 }
 .photo-camera-poster {
   position: absolute;
-  top: var(--photo-camera-center);
-  left: 50%;
-  width: var(--photo-camera-size);
+  top: calc(var(--photo-camera-center) + var(--photo-camera-size) * var(--photo-poster-offset-y, .00625));
+  left: calc(50% + var(--photo-camera-size) * var(--photo-poster-offset-x, .0075));
+  width: calc(var(--photo-camera-size) * var(--photo-poster-scale, 1.28));
   height: auto;
   transform: translate(-50%, -50%);
   z-index: 1;
 }
-.photo-camera-rear { position: absolute; inset: 200px auto auto 135px; width: 762px; height: auto; opacity: 0; }
 .photography .camera-scene[data-render="image"] .photo-camera-poster { display: none; }
 .photography .camera-scene[data-render="image"] .camera-stage { height: auto; min-height: var(--photo-hero-height); }
 .photography .camera-scene[data-render="image"] .camera-visual { position: relative; padding-top: calc(var(--photo-title-top) + var(--photo-title-height) + 1rem); }
@@ -277,16 +276,6 @@ figcaption { padding-top: .55rem; }
   width: max(88px, var(--dial-size, 6rem));
   height: var(--dial-size, 6rem);
   color: var(--signal);
-}
-.camera-dial::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: var(--dial-size, 6rem);
-  translate: -50% 0;
-  border-radius: 50%;
-  background: #000;
-  box-shadow: 0 .2rem .6rem #0005;
 }
 .camera-selector {
   position: relative;
